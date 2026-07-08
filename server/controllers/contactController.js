@@ -1,21 +1,29 @@
 import nodemailer from "nodemailer";
 
+const createTransporter = () => {
+  return nodemailer.createTransport({
+    host: "smtp-relay.brevo.com",
+    port: 2525,
+    secure: false,
+    auth: {
+      user: process.env.BREVO_SMTP_USER,
+      pass: process.env.BREVO_SMTP_PASS,
+    },
+    connectionTimeout: 10000,
+    tls: {
+      rejectUnauthorized: false,
+    },
+  });
+};
+
 export const sendContactEmail = async (req, res) => {
   try {
     const { name, email, subject, message } = req.body;
 
-    const transporter = nodemailer.createTransport({
-      host: "smtp-relay.brevo.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.BREVO_SMTP_USER,
-        pass: process.env.BREVO_SMTP_PASS,
-      },
-    });
+    const transporter = createTransporter();
 
     await transporter.sendMail({
-      from: process.env.BREVO_EMAIL,
+      from: `Portfolio <${process.env.BREVO_EMAIL}>`,
       to: process.env.TO_EMAIL,
       replyTo: email,
       subject: `Portfolio Contact: ${subject}`,
@@ -30,14 +38,14 @@ export const sendContactEmail = async (req, res) => {
       `,
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Email sent successfully.",
     });
   } catch (error) {
     console.error("Email Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Failed to send email.",
       error: error.message,
