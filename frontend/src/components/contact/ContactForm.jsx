@@ -22,8 +22,9 @@ const ContactForm = () => {
         }
 
         try {
+          const API_URL = import.meta.env.VITE_API_URL
             const response = await axios.post(
-                'http://localhost:5000/api/contact',
+                `${API_URL}/api/contact`,
                 {
                     name,
                     email,
